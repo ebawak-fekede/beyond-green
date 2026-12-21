@@ -1,3 +1,3 @@
-// Import each experiment's record.typ and add its `experiment` value here.
-// There are no experiment records yet.
-#let experiments = ()
+// Records remain beside the code; this registry controls report order.
+#import "../../subjects/intervals/experiments/examples-vs-properties/record.typ": experiment as intervals
+#let experiments = (intervals,)
