@@ -20,12 +20,12 @@ the method or evidence that it works equally well at every boundary.
   [Example-based testing],
   [Checks chosen cases against explicit expectations. Unlike generated cases, each scenario is selected by the author; it can check the same properties as a property-based suite.],
   [#link(<boundary-pure>)[Pure]],
-  [—],
+  [#link(<intervals-examples-vs-properties>)[Intervals: round 1]],
 
   [Property-based testing],
   [Checks a general rule over inputs, commonly using generators and shrinking. Unlike individual examples, the rule describes many cases. Inputs need not be random: exhaustive enumeration can check the same property.],
   [#link(<boundary-pure>)[Pure]],
-  [—],
+  [#link(<intervals-examples-vs-properties>)[Intervals: round 1]],
 
   [Coverage-guided fuzzing],
   [Uses execution feedback to steer input generation toward new behavior, unlike unguided generation. It still needs assertions or other checks to recognize incorrect results.],
@@ -85,7 +85,7 @@ the method or evidence that it works equally well at every boundary.
   [Mutation testing],
   [Changes program logic to see whether tests notice. Unlike fault injection, evaluates test sensitivity, not recovery. Surviving changes may expose weak tests or be behaviorally equivalent.],
   [#link(<boundary-pure>)[Pure]],
-  [—],
+  [#link(<intervals-examples-vs-properties>)[Intervals: round 1]],
 
   [Race detection],
   [Reports unsynchronized conflicting memory accesses during execution, even when output assertions pass. Unlike general ordering checks, targets data races, not all logical concurrency bugs.],
