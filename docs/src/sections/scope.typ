@@ -7,21 +7,55 @@ need to distinguish:
 - *Specification:* how we express the required or allowed behavior.
 - *Implementation:* the code whose behavior we observe.
 
-A test checks an observation against an expectation derived from the
-specification. That expectation needs some independence from the implementation:
-if both share the same mistake, the test may pass incorrectly. We want to
-understand how examples, properties, and models express expectations—and what
-incorrect behavior they can still allow.
+A test compares an observation from the implementation against an expectation
+from the specification. We want *independent sources of truth*: deriving the
+expected answer from the same code or reasoning can reproduce the same mistake.
+Complete independence is not always possible. The point is to identify shared
+assumptions and avoid letting the implementation define its own correctness.
 
-== Boundaries, state, and execution
+== Two limits worth separating
+
+- *Coverage (spec → implementation):* given a property we wrote down, which
+  inputs, states, and executions did the check cover? Exhaustive enumeration
+  can cover a stated finite domain if the checks complete correctly. Types,
+  model checking, and proofs can establish particular claims under their
+  guarantees and assumptions, rather than relying only on sampled executions.
+- *Imagination (intent → spec):* did we ask for the right properties, and do our
+  assumptions match reality? A proof can establish a property that misses what
+  we needed, or depend on assumptions the real environment does not satisfy.
+
+Writing a spec, model, or test by hand can expose assumptions we would otherwise
+leave buried. Fuzzing, fault injection, and differential testing can reveal
+behavior we did not anticipate; mutation testing can reveal weaknesses in our
+checks. None guarantees that we considered every requirement.
+
+The practical question is which approaches help with these limits for the effort
+spent. When a bug slips through, investigate whether the relevant behavior was
+never exercised, the check was too weak, the specification missed a requirement,
+or an assumption was wrong. More than one can apply.
+
+== Boundaries, state, and execution <boundaries>
 
 A test's *boundary* determines what it can observe. We want to study
 progressively broader boundaries:
 
-- Pure computation, without mutable state or external effects.
-- Shared state within one process: functions, modules, and threads.
-- State coordinated across processes on one machine.
-- State coordinated across machines over a network.
+=== Pure <boundary-pure>
+
+Computation without mutable state or external effects.
+
+=== Single-process <boundary-single-process>
+
+Shared state within one process: functions, modules, and threads.
+
+=== Multi-process <boundary-multi-process>
+
+State coordinated across processes on one machine.
+
+=== Distributed <boundary-distributed>
+
+State coordinated across machines over a network.
+
+=== Execution
 
 Execution is a separate consideration. Operations may be sequential,
 interleaved within one thread, concurrent across threads, or concurrent across
@@ -32,20 +66,13 @@ whether a particular execution can be reproduced.
 These distinctions matter because a test can only expose behavior inside its
 boundary and under conditions it actually exercises.
 
-== What testing methods change
+== Combining methods
 
-Testing methods make different choices about:
+Methods are not competing packages we must choose between wholesale. We can check
+the same property on hand-picked, generated, or exhaustively enumerated inputs.
+A generated operation sequence can be checked against a reference model; a
+deterministic simulation can inject faults while checking invariants.
 
-- *Situations:* hand-picked examples, generated inputs, or coverage-guided fuzzing.
-- *Expectations:* exact results, properties, invariants, reference models, other
-  implementations, or relationships between runs.
-- *Execution:* scripted operations, controlled time, generated schedules, or
-  deterministic simulation.
-- *Components:* models, fakes, or real dependencies.
-- *Failures and observations:* injected faults, code mutations, and tools such
-  as race detectors.
-
-These choices can be combined: a generated sequence can be checked against a
-model, or a simulation can inject failures while checking invariants. We want to
-understand *what each choice contributes*, what it misses, and when changing the
-way a test is written is worth the cost.
+The #link(<methods>)[method catalog] tracks the approaches we want to explore.
+Comparisons should identify what each added piece contributes, what it misses,
+and whether the extra work is worthwhile.
