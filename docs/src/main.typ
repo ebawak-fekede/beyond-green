@@ -17,5 +17,6 @@
 #include "sections/scope.typ"
 #include "sections/methods.typ"
 #include "sections/process.typ"
+#include "sections/development.typ"
 
 #render-experiments(experiments)
