@@ -4,33 +4,42 @@ We compare ways of expressing and checking expected behavior, using small
 programs as shared subjects.
 
 + *Choose a subject:* start with a pure function; later use separate subjects
-  for state, concurrency, and wider boundaries.
+  for state, concurrency, and wider boundaries. State whether the target of
+  evaluation is the implementation, a model, or the tests.
 + *Write alternative specifications:* express the same intended behavior using
-  examples, properties, or a reference model.
-+ *Turn them into tests:* vary one choice at a time where practical. Keep the
-  specification fixed when comparing case selection, or the cases fixed when
-  comparing checks. Inspect and reason through specs and tests, including those
-  written by agents, rather than only generating and running them.
-+ *Explain the checks before evaluation:* write down what they establish, where
-  their expectations come from, which assumptions they share with the
-  implementation, and which mistakes you expect them to miss. Keep these
-  predictions so they can be compared with the results.
-+ *Challenge them:* run the tests against the same faulty implementations. A
-  test must pass on the correct baseline before it receives credit for detecting
-  a fault. Record catches, misses, diagnostic clarity, and the cost to write,
+  examples, properties, or a reference model. Keep the intended requirements
+  fixed even when their expression changes.
++ *Turn them into checks:* describe each approach through the four
+  #link(<approach-dimensions>)[comparison dimensions]. State which answers change
+  and which stay fixed; isolate one dimension where practical and disclose
+  coupled changes. Inspect and reason through checks, including those written
+  by agents, rather than only generating and running them.
++ *Explain the checks before evaluation:* write down what you currently understand
+  about them, where their expectations come from, and any known limitations.
+  For each dimension, consider independence, cost, and strength of evidence.
+  Explain whether independent expectations are needed for the claim. Record
+  budgets and keep any predictions so they can be compared with results.
+  Predictions are optional; an unknown is a reason to explore, not a missing
+  hypothesis to invent.
++ *Challenge them:* for executable suites, verify they pass the baseline, then
+  run them against the same faulty implementations. For static or formal
+  approaches, record corresponding outcomes against stated claims and
+  assumptions rather than treating them as sampled executions. Record
+  detections, misses, diagnostic clarity, and the cost to write,
   run, review, repair, and maintain each test. For misses, investigate whether
   the behavior was unexercised, the check was weak, the specification was
   incomplete, or an assumption was wrong. Do not force every miss into one cause.
-+ *Conclude:* keep notes and conclusions alongside the experiment. Record what
-  the comparison showed, how it compared with the predictions, and what remains
-  uncertain. State what a passing run rules out, within which domain and under
-  which assumptions.
++ *Conclude:* keep notes and conclusions alongside the experiment. Record
+  what you learned, how it compared with any predictions, and what remains
+  uncertain. Relate differences to the dimensions changed; do not attribute
+  effects to one dimension when several changed. Record tradeoffs in independence,
+  cost, and strength of evidence, within a stated domain and assumptions.
 
 == Documenting methods
 
-Use the experiment record to describe each method's purpose, mechanism,
-comparison, expected value, costs, and limits, including the source of its
-expectations and what a passing run establishes. For example, compare generated cases with
+Use the experiment record to describe each method's purpose and its answers to
+the four comparison questions. Across each dimension, assess independence and
+shared assumptions, cost, and strength of evidence. For example, compare generated cases with
 hand-picked examples that check the same property; compare a reference model
 with targeted assertions using the same operation sequences.
 
@@ -48,7 +57,9 @@ the specification: tests may preserve its bugs and accidental behavior rather
 than detect them. Note where expectations depend on the implementation and what
 independent reasoning supports them. Treat this as a limitation on the evidence,
 not just a saving in authoring time; distinguish detecting behavioral change
-from detecting incorrect behavior.
+from detecting incorrect behavior. Independence is not a universal prerequisite:
+justify the sources against the claim being made, rather than requiring a
+separate oracle for every check.
 
 For LLM-authored tests, use the same model, context, tools, and budget for each
 approach. Keep faulty implementations hidden during authoring, and record
@@ -60,26 +71,29 @@ the author never saw the faults; record what information was available.
 == Structured experiment records
 
 Each experiment keeps a structured Typst record beside its test code, using
-`docs/templates/experiment.typ` as the starting point. Each record has eleven
+`docs/templates/experiment.typ` as the starting point. Each record has ten
 properties:
 
 - `id`: stable identifier, also used as its Typst label.
 - `title`: experiment name.
-- `question`: what we want to learn.
-- `subject`: program, specification, boundary, and assumptions.
-- `methods`: approaches, how they work, and sources of expectations.
-- `plan`: pre-evaluation predictions, controls, budgets, and authoring conditions.
-- `evaluation`: faults or scenarios, run details, and links to reproducible artifacts.
-- `results`: catches, misses, observations, and explanations.
-- `costs`: effort and execution costs, including independent expectations.
-- `conclusions`: answer to the question, learning, limitations, and next questions.
+- `objective`: what we want to understand; specific questions may emerge later.
+- `subject`: program, specification, boundary, assumptions, and target of evaluation.
+- `approaches`: concrete designs described through the four comparison dimensions.
+- `plan`: what to try next, changed/fixed dimensions, constraints, and optional predictions.
+- `exploration`: what happened, including iterations, run details, effort, and artifact links.
+- `findings`: discoveries, surprises, catches, misses, and possible explanations.
+- `reflection`: learning, limitations, relevant tradeoffs, revisions, and next questions.
 - `related`: links to other experiments.
 
 Use strings for `id` and `title`; the remaining properties accept Typst content
 containing prose, lists, tables, or links. Leave unknown values as `none` rather
-than inventing results. Compare predictions with results in `conclusions` and
-state the scope and assumptions of any absence claim there, including the risk
-of preserving bugs through implementation-derived expectations.
+than inventing results. Independence, shared assumptions, costs, and strength of
+evidence belong within the sections where they matter, not mandatory separate
+fields or subsections. State the scope and assumptions of any absence claim,
+including the risk of preserving bugs through implementation-derived expectations.
+Preserve each evaluated revision when adapting an approach after seeing results.
+Keep subject contracts and reasoning in code comments rather than separate
+Markdown READMEs; use Typst for research reports.
 
 Register each record in `docs/src/experiments.typ`; the assembled report renders
 experiment sections from those records rather than maintaining a separate prose

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "touching-not-merged",
+    "description": "Use strict overlap, leaving shared endpoints unmerged.",
+    "before": "if next.Start <= last.End {",
+    "after": "if next.Start < last.End {"
+  },
+  {
+    "id": "nested-shrinks-union",
+    "description": "Overwrite the end even when the next interval is nested.",
+    "before": "if next.End > last.End {\n\t\t\t\tlast.End = next.End\n\t\t\t}",
+    "after": "last.End = next.End"
+  },
+  {
+    "id": "sorts-input-in-place",
+    "description": "Sort the caller's slice rather than a copy.",
+    "before": "ordered := slices.Clone(ranges)",
+    "after": "ordered := ranges\n\t_ = slices.Clone[[]Interval] // Keep the import so the mutation compiles."
+  },
+  {
+    "id": "overflowing-sort-comparison",
+    "description": "Compare starts by subtraction, which can overflow at machine extremes.",
+    "before": "return ordered[i].Start < ordered[j].Start",
+    "after": "return ordered[i].Start-ordered[j].Start < 0"
+  },
+  {
+    "id": "drops-final-interval",
+    "description": "Skip the last sorted interval when there is more than one.",
+    "before": "result := []Interval{ordered[0]}",
+    "after": "if len(ordered) > 1 {\n\t\tordered = ordered[:len(ordered)-1]\n\t}\n\tresult := []Interval{ordered[0]}"
+  },
+  {
+    "id": "accepts-reversed-endpoints",
+    "description": "Do not reject an interval whose endpoints are reversed.",
+    "before": "panic(\"intervals: reversed endpoints\")",
+    "after": "continue"
+  },
+  {
+    "id": "merges-integer-adjacency",
+    "description": "Treat neighboring integers as overlapping continuous intervals.",
+    "before": "if next.Start <= last.End {",
+    "after": "if next.Start <= last.End+1 {"
+  },
+  {
+    "id": "empty-is-nonnil",
+    "description": "Return an allocated empty slice instead of the specified nil.",
+    "before": "return nil",
+    "after": "return []Interval{}"
+  }
+]
