@@ -71,7 +71,7 @@ the author never saw the faults; record what information was available.
 == Structured experiment records
 
 Each experiment keeps a structured Typst record beside its test code, using
-`docs/templates/experiment.typ` as the starting point. Each record has nine
+`docs/templates/experiment.typ` as the starting point. Each record has ten
 properties:
 
 - `id`: stable identifier, also used as its Typst label.

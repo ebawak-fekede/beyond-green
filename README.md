@@ -136,7 +136,7 @@ Run `sh docs/build.sh` to build the document into `docs/build/research.pdf`. The
 
 Each experiment records its report as structured Typst data alongside its test code, following `docs/templates/experiment.typ`. The assembled report renders experiment sections from those records rather than duplicating them in separate prose.
 
-Records use nine properties: `id`, `title`, `objective`, `subject`, `approaches`,
+Records use ten properties: `id`, `title`, `objective`, `subject`, `approaches`,
 `plan`, `exploration`, `findings`, `reflection`, and `related`. Apart from
 the ID and title, each accepts Typst content (prose, lists, tables, or links);
 leave unknowns as `none`. Include the specification and assumptions in `subject`,
