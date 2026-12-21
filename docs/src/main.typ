@@ -15,6 +15,7 @@
 
 #include "sections/preamble.typ"
 #include "sections/scope.typ"
+#include "sections/methods.typ"
 #include "sections/process.typ"
 
 #render-experiments(experiments)
