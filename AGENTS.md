@@ -6,6 +6,10 @@ Read [README.md](README.md) before making changes—specifically **Research proc
 
 ## Common commands
 
+Run `nix develop` first to use the Go and Typst versions pinned by `flake.lock`.
+Alternatively, prefix a command with `nix develop --command`.
+Environment and editor setup are documented in `docs/src/sections/development.typ`.
+
 ```sh
 go test ./...      # run Go tests (baseline suites must pass)
 sh docs/build.sh   # compile docs/src/main.typ into docs/build/research.pdf
