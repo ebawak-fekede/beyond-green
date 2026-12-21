@@ -1,0 +1,184 @@
+{
+  "revision": "cf1a2edf48268d61f5a1164983cbc561d6f23cfd",
+  "go_version": "go version go1.27.4 linux/amd64",
+  "platform": "linux\namd64",
+  "started_utc": "2026-12-21T10:22:48Z",
+  "mutations": [
+    {
+      "id": "touching-not-merged",
+      "description": "Use strict overlap, leaving shared endpoints unmerged.",
+      "before": "if next.Start \u003c= last.End {",
+      "after": "if next.Start \u003c last.End {"
+    },
+    {
+      "id": "nested-shrinks-union",
+      "description": "Overwrite the end even when the next interval is nested.",
+      "before": "if next.End \u003e last.End {\n\t\t\t\tlast.End = next.End\n\t\t\t}",
+      "after": "last.End = next.End"
+    },
+    {
+      "id": "sorts-input-in-place",
+      "description": "Sort the caller's slice rather than a copy.",
+      "before": "ordered := slices.Clone(ranges)",
+      "after": "ordered := ranges\n\t_ = slices.Clone[[]Interval] // Keep the import so the mutation compiles."
+    },
+    {
+      "id": "overflowing-sort-comparison",
+      "description": "Compare starts by subtraction, which can overflow at machine extremes.",
+      "before": "return ordered[i].Start \u003c ordered[j].Start",
+      "after": "return ordered[i].Start-ordered[j].Start \u003c 0"
+    },
+    {
+      "id": "drops-final-interval",
+      "description": "Skip the last sorted interval when there is more than one.",
+      "before": "result := []Interval{ordered[0]}",
+      "after": "if len(ordered) \u003e 1 {\n\t\tordered = ordered[:len(ordered)-1]\n\t}\n\tresult := []Interval{ordered[0]}"
+    },
+    {
+      "id": "accepts-reversed-endpoints",
+      "description": "Do not reject an interval whose endpoints are reversed.",
+      "before": "panic(\"intervals: reversed endpoints\")",
+      "after": "continue"
+    },
+    {
+      "id": "merges-integer-adjacency",
+      "description": "Treat neighboring integers as overlapping continuous intervals.",
+      "before": "if next.Start \u003c= last.End {",
+      "after": "if next.Start \u003c= last.End+1 {"
+    },
+    {
+      "id": "empty-is-nonnil",
+      "description": "Return an allocated empty slice instead of the specified nil.",
+      "before": "return nil",
+      "after": "return []Interval{}"
+    }
+  ],
+  "results": [
+    {
+      "variant": "baseline",
+      "suite": "examples",
+      "outcome": "pass",
+      "elapsed": "250.183983ms",
+      "log": "baseline-examples.jsonl"
+    },
+    {
+      "variant": "baseline",
+      "suite": "properties",
+      "outcome": "pass",
+      "elapsed": "262.709698ms",
+      "log": "baseline-properties.jsonl"
+    },
+    {
+      "variant": "touching-not-merged",
+      "suite": "examples",
+      "outcome": "detected",
+      "elapsed": "264.604159ms",
+      "log": "touching-not-merged-examples.jsonl"
+    },
+    {
+      "variant": "touching-not-merged",
+      "suite": "properties",
+      "outcome": "detected",
+      "elapsed": "252.513425ms",
+      "log": "touching-not-merged-properties.jsonl"
+    },
+    {
+      "variant": "nested-shrinks-union",
+      "suite": "examples",
+      "outcome": "detected",
+      "elapsed": "254.509972ms",
+      "log": "nested-shrinks-union-examples.jsonl"
+    },
+    {
+      "variant": "nested-shrinks-union",
+      "suite": "properties",
+      "outcome": "detected",
+      "elapsed": "262.329266ms",
+      "log": "nested-shrinks-union-properties.jsonl"
+    },
+    {
+      "variant": "sorts-input-in-place",
+      "suite": "examples",
+      "outcome": "detected",
+      "elapsed": "245.891099ms",
+      "log": "sorts-input-in-place-examples.jsonl"
+    },
+    {
+      "variant": "sorts-input-in-place",
+      "suite": "properties",
+      "outcome": "detected",
+      "elapsed": "246.604737ms",
+      "log": "sorts-input-in-place-properties.jsonl"
+    },
+    {
+      "variant": "overflowing-sort-comparison",
+      "suite": "examples",
+      "outcome": "detected",
+      "elapsed": "263.636398ms",
+      "log": "overflowing-sort-comparison-examples.jsonl"
+    },
+    {
+      "variant": "overflowing-sort-comparison",
+      "suite": "properties",
+      "outcome": "survived",
+      "elapsed": "271.125982ms",
+      "log": "overflowing-sort-comparison-properties.jsonl"
+    },
+    {
+      "variant": "drops-final-interval",
+      "suite": "examples",
+      "outcome": "detected",
+      "elapsed": "259.423309ms",
+      "log": "drops-final-interval-examples.jsonl"
+    },
+    {
+      "variant": "drops-final-interval",
+      "suite": "properties",
+      "outcome": "detected",
+      "elapsed": "241.290744ms",
+      "log": "drops-final-interval-properties.jsonl"
+    },
+    {
+      "variant": "accepts-reversed-endpoints",
+      "suite": "examples",
+      "outcome": "detected",
+      "elapsed": "256.038783ms",
+      "log": "accepts-reversed-endpoints-examples.jsonl"
+    },
+    {
+      "variant": "accepts-reversed-endpoints",
+      "suite": "properties",
+      "outcome": "detected",
+      "elapsed": "266.463166ms",
+      "log": "accepts-reversed-endpoints-properties.jsonl"
+    },
+    {
+      "variant": "merges-integer-adjacency",
+      "suite": "examples",
+      "outcome": "detected",
+      "elapsed": "242.378911ms",
+      "log": "merges-integer-adjacency-examples.jsonl"
+    },
+    {
+      "variant": "merges-integer-adjacency",
+      "suite": "properties",
+      "outcome": "detected",
+      "elapsed": "254.02526ms",
+      "log": "merges-integer-adjacency-properties.jsonl"
+    },
+    {
+      "variant": "empty-is-nonnil",
+      "suite": "examples",
+      "outcome": "detected",
+      "elapsed": "247.498953ms",
+      "log": "empty-is-nonnil-examples.jsonl"
+    },
+    {
+      "variant": "empty-is-nonnil",
+      "suite": "properties",
+      "outcome": "detected",
+      "elapsed": "265.945009ms",
+      "log": "empty-is-nonnil-properties.jsonl"
+    }
+  ]
+}

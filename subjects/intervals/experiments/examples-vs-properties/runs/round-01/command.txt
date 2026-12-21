@@ -1,0 +1,22 @@
+From the repository root:
+
+nix develop --command go run ./subjects/intervals/experiments/examples-vs-properties/runs -revision cf1a2edf48268d61f5a1164983cbc561d6f23cfd -out subjects/intervals/experiments/examples-vs-properties/runs/round-01
+
+The original invocation also set TMPDIR=/tmp/opencode for disposable files.
+The runner was committed as a2fcffa before evaluation.
+Use a NEW output directory for replay; the runner refuses to overwrite evidence.
+The runner reads faults/mutations.json from the current checkout; results.json
+captures the exact replacements used in this run.
+
+Scope:
+- One baseline plus eight independent mutations, two suites each: 18 suite runs.
+- Frozen suite source: cf1a2edf48268d61f5a1164983cbc561d6f23cfd.
+- Generated suite: seed 20261221, 2000 cases; endpoints -8..8, lengths 0..8.
+- A passing run traverses all generated cases; failures stop at the first case
+  in the main generated test. The invalid-input test is a separate test.
+- go test -count=1 -json disables result caching, but compilation caches remain.
+- Each command has a two-minute timeout. Package/build errors are invalid
+  evaluations unless an actual test-failure event is present.
+- Elapsed times include command startup and compilation/cache effects; they
+  are not isolated test benchmarks or authoring-effort measurements.
+- The current working implementation is not patched by the evaluator.
