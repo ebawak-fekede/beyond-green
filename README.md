@@ -1,5 +1,11 @@
 # Beyond Green
 
+> Program testing can be a very effective way to show the presence of bugs, but it is hopelessly inadequate for showing their absence.
+>
+> — Edsger W. Dijkstra, *Notes on Structured Programming* (EWD249)
+
+That asymmetry is the starting point for this project, and also something to examine rather than merely repeat. Passing tests are evidence, not proof; a failing test settles a question, while a green run leaves one open. The project's aim is to locate the line precisely: to identify when this limit genuinely applies, and where it does not or applies less strongly.
+
 ## Preamble
 
 Testing helps us find out whether code behaves as intended. Automated tests exercise the code and check its behavior, providing evidence of correctness and helping uncover bugs.
@@ -15,6 +21,14 @@ Testing asks whether an implementation behaves as intended. To answer that, we n
 - **Implementation:** the code whose behavior we observe.
 
 A test checks an observation against an expectation derived from the specification. That expectation needs some independence from the implementation: if both share the same mistake, the test may pass incorrectly. We want to understand how examples, properties, and models express expectations—and what incorrect behavior they can still allow.
+
+### Objective: when does the Dijkstra limit apply?
+
+The quoted claim is often invoked as a blanket reason to distrust testing. This project treats it as a hypothesis to locate. For each method and each subject, we want to say which absence claims its evidence can support, if any, and which it cannot.
+
+The answer depends on the property, the boundary, and the case space. Exhaustive enumeration over a small finite domain can establish absence for the property it checks. A proof, a type system, or a model check can cover a state space that sampling cannot. A passing test can also support a narrow absence claim relative to an explicit specification and boundary, while saying nothing beyond them. Sampling, unobserved states, shared assumptions between test and implementation, and unaudited test code all leave absence unsupported.
+
+So the limit is not a constant: it moves with what is being claimed. Recording where it sits is part of the comparison, because a method's value is not only the faults it catches but also the strength of what a passing run establishes when nothing is caught.
 
 ### Boundaries, state, and execution
 
@@ -49,7 +63,7 @@ We compare ways of expressing and checking expected behavior, using small progra
 2. **Write alternative specifications:** express the same intended behavior using examples, properties, or a reference model.
 3. **Turn them into tests:** vary one choice at a time where practical. Keep the specification fixed when comparing case selection, or the cases fixed when comparing checks.
 4. **Challenge them:** run the tests against the same faulty implementations. A test must pass on the correct baseline before it receives credit for detecting a fault. Record catches, misses, diagnostic clarity, and the cost to write, run, and maintain each test.
-5. **Conclude:** keep notes and conclusions alongside the experiment. Record what the comparison showed and what remains uncertain.
+5. **Conclude:** keep notes and conclusions alongside the experiment. Record what the comparison showed and what remains uncertain, including which absence claims, if any, the evidence supports.
 
 ### Documenting methods
 
@@ -61,6 +75,7 @@ Each method gets a note covering:
 | Mechanism | How does it choose cases, express expectations, or control execution? |
 | Comparison | Which alternative will we compare it against, and what stays fixed? |
 | Expected value | Which kinds of mistakes might it expose? |
+| Absence claim | What, if anything, does a passing run establish about the absence of bugs? |
 | Cost and limits | Writing, running, maintenance, diagnosis, and likely blind spots. |
 
 For example, compare property-generated cases with hand-picked examples that check the same property; compare a reference model with targeted assertions using the same operation sequences.
