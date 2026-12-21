@@ -1,96 +1,95 @@
 # Beyond Green
 
+I'm using this project to build a deeper, practical understanding of software testing and testing techniques: how different approaches work, what kinds of mistakes they catch, what they miss, and how much effort they cost.
+
+Part of what I enjoy about writing code by hand is that it forces you to actually think through what you're building. With coding agents generating more of the code and the tests, it's easy to stop doing that and just trust a green checkmark. I want this project to help me push back on that habit—to stay engaged with how a system behaves rather than taking passing tests at face value.
+
 > Program testing can be a very effective way to show the presence of bugs, but it is hopelessly inadequate for showing their absence.
 >
 > — Edsger W. Dijkstra, *Notes on Structured Programming* (EWD249)
 
-That asymmetry is the starting point for this project, and also something to examine rather than merely repeat. Passing tests are evidence, not proof; a failing test settles a question, while a green run leaves one open. The project's aim is to locate the line precisely: to identify when this limit genuinely applies, and where it does not or applies less strongly.
-
-## Preamble
-
-Testing helps us find out whether code behaves as intended. Automated tests exercise the code and check its behavior, providing evidence of correctness and helping uncover bugs.
-
-This research explores different ways to write automated tests for code and systems. I want to understand what makes each method work, which problems it is suited to, and what value it provides relative to the effort and cost involved. The goal is to find approaches that give us the most useful evidence of correctness for the resources spent.
+Dijkstra's quote is useful food for thought here, not as a reason to dismiss testing, but as a prompt to be honest about what a passing run actually tells you and where its limits are.
 
 ## Scope and motivation
 
-Testing asks whether an implementation behaves as intended. To answer that, we need to distinguish:
+Testing is about checking whether code behaves as intended. It helps to keep three things separate:
 
-- **Intent:** the behavior we want.
-- **Specification:** how we express the required or allowed behavior.
-- **Implementation:** the code whose behavior we observe.
+- **Intent:** the behavior we actually want.
+- **Specification:** how we write down the required or allowed behavior.
+- **Implementation:** the code we run and observe.
 
-A test checks an observation against an expectation derived from the specification. That expectation needs some independence from the implementation: if both share the same mistake, the test may pass incorrectly. We want to understand how examples, properties, and models express expectations—and what incorrect behavior they can still allow.
+A test compares an observation from the implementation against an expectation from the specification. For that comparison to mean anything, the two need **independent sources of truth**—if the expectation comes from the same code or the same misunderstanding as the implementation, the test just agrees with itself and passes anyway.
 
-### Objective: when does the Dijkstra limit apply?
+### Two limits worth separating
 
-The quoted claim is often invoked as a blanket reason to distrust testing. This project treats it as a hypothesis to locate. For each method and each subject, we want to say which absence claims its evidence can support, if any, and which it cannot.
+Dijkstra's warning usually gets treated as one blanket problem, but two different limits are doing the work:
 
-The answer depends on the property, the boundary, and the case space. Exhaustive enumeration over a small finite domain can establish absence for the property it checks. A proof, a type system, or a model check can cover a state space that sampling cannot. A passing test can also support a narrow absence claim relative to an explicit specification and boundary, while saying nothing beyond them. Sampling, unobserved states, shared assumptions between test and implementation, and unaudited test code all leave absence unsupported.
+- **Coverage (spec → implementation):** given a property you already thought to write down, did the check reach every relevant input or state? Exhaustive enumeration over a small finite domain, type systems, model checking, and proofs can actually close this gap.
+- **Imagination (intent → spec):** did you think to ask for the right property, and do your assumptions about the world hold up? Even a proof stops here—it can verify the wrong invariant or rely on a broken assumption about the environment.
 
-So the limit is not a constant: it moves with what is being claimed. Recording where it sits is part of the comparison, because a method's value is not only the faults it catches but also the strength of what a passing run establishes when nothing is caught.
+Writing a spec, model, or test by hand helps with the second limit because it forces you to surface assumptions you might otherwise leave buried. Techniques like fuzzing, mutation testing, fault injection, and differential testing help from the other side by surfacing behavior you wouldn't have thought to write down.
+
+The point of comparing methods here is practical: under real effort constraints, what kinds of mistakes does each approach catch, what does a passing run actually rule out, and when a bug slips through, was it because the check never reached that state or because the spec never asked about it?
 
 ### Boundaries, state, and execution
 
-A test's **boundary** determines what it can observe. We want to study progressively broader boundaries:
+A test's boundary sets what it can observe. I plan to work from simpler boundaries up to harder ones:
 
-- Pure computation, without mutable state or external effects.
-- Shared state within one process: functions, modules, and threads.
+- Pure computation (no mutable state or external effects).
+- Shared state in one process: functions, modules, and threads.
 - State coordinated across processes on one machine.
 - State coordinated across machines over a network.
 
-Execution is a separate consideration. Operations may be sequential, interleaved within one thread, concurrent across threads, or concurrent across processes or machines. **Order** can affect the result even when execution is deterministic. We also want to distinguish determinism from **replayability**: whether a particular execution can be reproduced.
-
-These distinctions matter because a test can only expose behavior inside its boundary and under conditions it actually exercises.
+Execution is a separate axis. Operations might run sequentially, interleaved on one thread, concurrently across threads, or across processes and machines. Order can change the outcome even when execution is deterministic. It's also worth separating determinism from replayability: whether you can actually reproduce a given run later.
 
 ### What testing methods change
 
-Testing methods make different choices about:
+Different testing techniques mostly vary along a few dimensions:
 
 - **Situations:** hand-picked examples, generated inputs, or coverage-guided fuzzing.
-- **Expectations:** exact results, properties, invariants, reference models, other implementations, or relationships between runs.
-- **Execution:** scripted operations, controlled time, generated schedules, or deterministic simulation.
+- **Expectations:** exact outputs, properties, invariants, reference models, alternative implementations, or relations between runs.
+- **Execution:** scripted calls, controlled time, generated schedules, or deterministic simulation.
 - **Components:** models, fakes, or real dependencies.
-- **Failures and observations:** injected faults, code mutations, and tools such as race detectors.
+- **Failures and observations:** injected faults, mutations, and tools like race detectors.
 
-These choices can be combined: a generated sequence can be checked against a model, or a simulation can inject failures while checking invariants. We want to understand **what each choice contributes**, what it misses, and when changing the way a test is written is worth the cost.
+In practice these get mixed together—for example, running generated command sequences against a reference model, or injecting faults during a simulation while checking invariants. The goal is to figure out what each piece actually contributes and when the extra complexity pays off.
 
 ## Research process
 
-We compare ways of expressing and checking expected behavior, using small programs as shared subjects.
+To compare techniques fairly, each experiment uses a small shared program as a subject:
 
-1. **Choose a subject:** start with a pure function; later use separate subjects for state, concurrency, and wider boundaries.
-2. **Write alternative specifications:** express the same intended behavior using examples, properties, or a reference model.
-3. **Turn them into tests:** vary one choice at a time where practical. Keep the specification fixed when comparing case selection, or the cases fixed when comparing checks.
-4. **Challenge them:** run the tests against the same faulty implementations. A test must pass on the correct baseline before it receives credit for detecting a fault. Record catches, misses, diagnostic clarity, and the cost to write, run, and maintain each test.
-5. **Conclude:** keep notes and conclusions alongside the experiment. Record what the comparison showed and what remains uncertain, including which absence claims, if any, the evidence supports.
+1. **Pick a subject.** Start with a pure function; later add separate subjects for state, concurrency, and wider boundaries.
+2. **Write alternative specifications.** Describe the same intended behavior using examples, properties, or a reference model.
+3. **Turn them into tests.** Change one thing at a time where possible. Keep the spec fixed when comparing input selection, or keep the inputs fixed when comparing assertions. Treat specs and tests as things to inspect and reason through, not just generate and run.
+4. **Test the tests.** Run each suite against the same faulty implementations. A test has to pass on the baseline before it gets credit for catching a fault. Record what it caught, what it missed (and whether that was a coverage miss or an imagination/spec miss), how clear the failure output was, and what it cost to write, run, and maintain.
+5. **Write down conclusions.** Keep the notes with the experiment, including what stayed uncertain and what absence claims, if any, the results actually support.
 
 ### Documenting methods
 
-Each method gets a note covering:
+For each method, record:
 
 | Question | What to record |
 | --- | --- |
 | Purpose | What problem is the method meant to address? |
 | Mechanism | How does it choose cases, express expectations, or control execution? |
-| Comparison | Which alternative will we compare it against, and what stays fixed? |
-| Expected value | Which kinds of mistakes might it expose? |
-| Absence claim | What, if anything, does a passing run establish about the absence of bugs? |
-| Cost and limits | Writing, running, maintenance, diagnosis, and likely blind spots. |
+| Comparison | Which alternative is it compared against, and what stays fixed? |
+| Expected value | What kinds of mistakes should it catch? |
+| Absence claim | What, if anything, does a passing run rule out? |
+| Cost and limits | Writing, running, maintenance, debugging, and likely blind spots. |
 
-For example, compare property-generated cases with hand-picked examples that check the same property; compare a reference model with targeted assertions using the same operation sequences.
+For instance: property-generated inputs versus hand-picked examples checking the same property, or a reference model versus targeted assertions on the same sequence of operations.
 
 ### Designing useful comparisons
 
-Compare plausible approaches using explicit budgets and faults relevant to the claimed advantage. Record misses and inconclusive results as well as successes; avoid merely demonstrating that more tests catch more bugs.
+Use explicit budgets and faults tied to the advantage being claimed. Record misses and inconclusive runs alongside catches—there's not much point just proving that more tests catch more bugs.
 
-For LLM-authored tests, use the same model, context, tools, and budget for each approach. Keep faulty implementations hidden during authoring, and record generation and human-repair costs separately.
+If tests are written by an LLM, keep the model, context, tools, and budget the same across approaches. Hide the faulty implementations during authoring, and track generation cost separately from human repair cost.
 
 ## Project layout
 
 - `docs/src/main.typ` assembles the Typst research document from shared styles and sections.
-- `subjects/` contains Go subjects and experiments; structured Typst records live beside the test code they describe.
-- `go.mod` defines the Go module. Its module path is a placeholder.
+- `subjects/` holds the Go subjects and experiments; Typst records live next to the test code they describe.
+- `go.mod` defines the Go module (the module path is currently a placeholder).
 
 ```text
 subjects/<subject>/
@@ -104,8 +103,53 @@ subjects/<subject>/
     runs/                     # Commands, seeds, results, and costs
 ```
 
-Build the document with `sh docs/build.sh`; the generated PDF is `docs/build/research.pdf`. Typst sources are the research document's canonical source. This README retains the agreed project overview and process.
+Run `sh docs/build.sh` to build the document into `docs/build/research.pdf`. The Typst files are the canonical source; this README is just the overview and process.
 
-Each experiment must record its report as structured Typst data beside its test code, following `docs/templates/experiment.typ`. Experiment sections in the assembled report must be rendered from those records, rather than maintained as separate prose. No experiment records exist yet.
+Each experiment records its report as structured Typst data alongside its test code, following `docs/templates/experiment.typ`. The assembled report renders experiment sections from those records rather than duplicating them in separate prose. There are no experiment records yet.
 
-Register each record in `docs/src/experiments.typ`. Keep comparison suites together so they use the same subject and faults; link run artifacts from the record instead of duplicating them. Individual subjects and experiments will be added after they are chosen.
+Register each new record in `docs/src/experiments.typ`. Keep comparison suites together so they share the same subject and faults, and link run artifacts from the record instead of copying them. Subjects and experiments will be added as they're chosen.
+
+## Git conventions
+
+### Branches
+
+`main` stays clean; direct pushes are not allowed and all changes go through pull requests on GitHub.
+
+Use `<classifier>/<short-kebab-case-description>` (with a real issue number only when one exists—never invent one). Classifiers reflect the work done in this repo and match pull requests:
+
+- `subject` — adding or updating a baseline Go subject and its spec.
+- `experiment` — comparison experiments (suites, faults, runs, and `record.typ`).
+- `docs` — Typst layout, templates, README, and non-experiment notes.
+- `bugfix` — fixing a broken baseline, test harness, build script, or record.
+- `refactor` — restructuring code, suites, or Typst templates without changing results.
+- `ci` — GitHub Actions workflows or automated checks.
+- `chore` — repo config, dependencies, and maintenance.
+
+For example: `subject/ringbuf`, `experiment/ringbuf-model-vs-examples`, `docs/git-conventions`.
+
+Do not keep long-lived fault branches. Faults live as patches or descriptions inside `experiments/<comparison>/faults/` so they stay self-contained and easy to replay from `main`.
+
+### Commits
+
+Use `<type>(<optional-scope>): <short imperative summary>`.
+
+- Types: `subject`, `test`, `fault`, `run`, `docs`, `fix`, `refactor`, `ci`, `chore`.
+- Lower-case, imperative mood, no trailing period, ≤ 72 characters. Omit parentheses when there is no scope.
+- Use the subject name as the scope when helpful:
+  - `subject(ringbuf): add baseline implementation and spec`
+  - `test(ringbuf): add model-based suite`
+  - `fault(ringbuf): add wraparound off-by-one patch`
+  - `run(ringbuf): record baseline and fault-run logs`
+  - `docs(ringbuf): add experiment record and conclusions`
+- Keep `test(...)` authoring commits separate from `fault(...)` and `run(...)` commits so git history preserves the separation (especially for LLM-authored tests).
+- Keep generated files ignored (`docs/build/`, `*.test`, `coverage.out`). Commit plain-text run commands, seeds, and logs under `runs/`.
+
+### Pull requests and merging
+
+PR titles use the branch classifier: `<classifier>: <short imperative summary>` (or `<classifier>/<issue-ref>: ...` when linked to a real issue).
+
+Before merging a PR:
+
+1. Fetch the latest `main` and rebase the PR branch onto it. Do not merge `main` into the PR branch. If the branch was already pushed, update it with `--force-with-lease`.
+2. Rerun validation on the rebased head (`go test ./...` and `sh docs/build.sh`).
+3. Merge with a **merge commit** to preserve branch history. Do not squash-merge or use GitHub's rebase-merge.
