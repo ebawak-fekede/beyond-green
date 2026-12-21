@@ -10,14 +10,13 @@
       strong("ID: ")
       experiment.id
       for (name, value) in (
-        ("Question", experiment.question),
+        ("Objective", experiment.objective),
         ("Subject", experiment.subject),
-        ("Methods", experiment.methods),
+        ("Approaches", experiment.approaches),
         ("Plan", experiment.plan),
-        ("Evaluation", experiment.evaluation),
-        ("Results", experiment.results),
-        ("Costs", experiment.costs),
-        ("Conclusions", experiment.conclusions),
+        ("Exploration", experiment.exploration),
+        ("Findings", experiment.findings),
+        ("Reflection", experiment.reflection),
         ("Related experiments", experiment.related),
       ) {
         if value != none {

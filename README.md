@@ -18,7 +18,7 @@ Testing is about checking whether code behaves as intended. It helps to keep thr
 - **Specification:** how we write down the required or allowed behavior.
 - **Implementation:** the code we run and observe.
 
-A test compares an observation from the implementation against an expectation from the specification. We want **independent sources of truth**: deriving the expected answer from the same code or reasoning can reproduce the same mistake. Complete independence is not always possible. The point is to identify shared assumptions and avoid letting the implementation define its own correctness.
+A test compares an observation from the implementation against an expectation from the specification. **Independent sources of truth** can help expose mistakes that checks derived from the same code or reasoning would repeat. Independence is not an absolute requirement: implementation-derived expectations can help detect behavioral changes, but do not independently establish correctness. Record where expectations come from, which assumptions are shared, and what the comparison can support.
 
 ### Two limits worth separating
 
@@ -42,28 +42,49 @@ A test's boundary sets what it can observe. I plan to work from simpler boundari
 
 Execution is a separate axis. Operations might run sequentially, interleaved on one thread, concurrently across threads, or across processes and machines. Order can change the outcome even when execution is deterministic. It's also worth separating determinism from replayability: whether you can actually reproduce a given run later.
 
-### What testing methods change
+## Dimensions of an approach
 
-Different testing techniques mostly vary along a few dimensions:
+We compare and combine approaches through four questions, rather than assigning
+each method to one exclusive category:
 
-- **Situations:** hand-picked examples, generated inputs, or coverage-guided fuzzing.
-- **Expectations:** exact outputs, properties, invariants, reference models, alternative implementations, or relations between runs.
-- **Execution:** scripted calls, controlled time, generated schedules, or deterministic simulation.
-- **Components:** models, fakes, or real dependencies.
-- **Failures and observations:** injected faults, mutations, and tools like race detectors.
+1. **How do we express the intended behavior?** Examples, properties, invariants,
+   models, or relationships between executions.
+2. **How do we select cases or establish coverage?** Hand-picked or generated
+   inputs, coverage-guided search, operation sequences, schedule exploration,
+   exhaustive enumeration, or symbolic reasoning over a stated domain.
+3. **What do we control, substitute, or leave real?** Time, randomness,
+   scheduling, dependencies, storage, network delivery, and failures. For models
+   and proofs, identify what environmental behavior is assumed or abstracted away.
+4. **How do we establish whether the behavior satisfies the specification?**
+   Executed assertions, result comparisons, runtime detectors, static analysis,
+   model checking, or proof.
 
-In practice these get mixed together—for example, running generated command sequences against a reference model, or injecting faults during a simulation while checking invariants. The goal is to figure out what each piece actually contributes and when the extra complexity pays off.
+These questions are separable, not perfectly independent: the way we express a
+requirement can constrain how we check it, and the harness limits which schedules
+we can explore. State what is being evaluated—the implementation, a model, or
+the tests themselves. Mutation testing evaluates the tests, for example.
+
+Across **each dimension**, consider:
+
+- **Independence and shared assumptions:** what comes from a separate source,
+  what is derived from the implementation, and where could the same mistake
+  occur on both sides? Independent sources are useful where the claim needs
+  them, not a prerequisite for every useful check.
+- **Cost:** effort to construct, understand, review, run, diagnose, and maintain
+  the approach, including the cost of independent expectations.
+- **Strength of evidence:** what does the result establish, over which domain
+  and assumptions, and what remains unchecked?
 
 ## Research process
 
 To compare techniques fairly, each experiment uses a small shared program as a subject:
 
-1. **Pick a subject.** Start with a pure function; later add separate subjects for state, concurrency, and wider boundaries.
-2. **Write alternative specifications.** Describe the same intended behavior using examples, properties, or a reference model.
-3. **Turn them into tests.** Change one thing at a time where possible. Keep the spec fixed when comparing input selection, or keep the inputs fixed when comparing assertions. Treat specs and tests as things to inspect and reason through, not just generate and run.
-4. **Explain the checks before evaluation.** Write down what they establish, where their expectations come from, which assumptions they share with the implementation, and which mistakes you expect them to miss.
-5. **Test the tests.** Run each suite against the same faulty implementations. A test has to pass on the baseline before it gets credit for catching a fault. Record what it caught, how clear the failure output was, and what it cost to write, run, review, repair, and maintain. Investigate misses: was behavior unexercised, a check too weak, the specification incomplete, or an assumption wrong? More than one can apply.
-6. **Write down conclusions.** Compare results with your predictions. Keep the notes with the experiment, including what stayed uncertain and what absence claims, if any, the results support within a stated domain and assumptions.
+1. **Pick a subject.** Start with a pure function; later add separate subjects for state, concurrency, and wider boundaries. State whether the target of evaluation is the implementation, a model, or the tests.
+2. **Write alternative specifications.** Describe the same intended behavior using examples, properties, or a reference model. Keep the intended requirements fixed even when their expression changes.
+3. **Turn them into checks.** Describe each approach through the four questions above. State which answers change and which stay fixed; isolate one dimension where practical and disclose coupled changes. Inspect and reason through the checks rather than just generating and running them.
+4. **Explain the checks before evaluation.** Record your current understanding, budgets, and known limitations. Predictions are optional; an unknown is a reason to explore, not a hypothesis to invent. For each dimension, consider shared assumptions, effort, and possible evidence. Explain whether independent expectations are needed for the claim.
+5. **Challenge the checks.** For executable suites, verify they pass the baseline, then run them against the same faulty implementations. For static or formal approaches, record corresponding outcomes against the stated claims and assumptions rather than treating them as sampled test runs. Record detections, misses, diagnostic clarity, and costs. Investigate whether behavior was unexamined, a check too weak, the specification incomplete, or an assumption wrong; more than one can apply.
+6. **Write down conclusions.** Record what you learned and compare results with any predictions. Relate differences to the dimensions changed without attributing effects to one when several changed. Record relevant tradeoffs and uncertainties; preserve evaluated revisions when adapting an approach.
 
 ### Documenting methods
 
@@ -72,8 +93,9 @@ For each method, record:
 | Question | What to record |
 | --- | --- |
 | Purpose | What problem is the method meant to address? |
-| Mechanism | How does it choose cases, express expectations, or control execution? |
-| Comparison | Which alternative is it compared against, and what stays fixed? |
+| Design | How does it answer the four questions above? |
+| Comparison | Which dimensions change, which stay fixed, and which changes are coupled? |
+| Independence | Where do expectations and assumptions come from, and is independence needed for the claim? |
 | Expected value | What kinds of mistakes should it catch? |
 | Absence claim | What, if anything, does a passing run rule out? |
 | Cost and limits | Writing, running, maintenance, debugging, and likely blind spots. |
@@ -101,10 +123,9 @@ If tests are written by an LLM, keep the model, context, tools, and budget the s
 
 ```text
 subjects/<subject>/
-  <subject>.go                # Baseline Go code
-  README.md                   # Intended behavior and boundary
+  <subject>.go                # Baseline code, with contract and reasoning in comments
   experiments/<comparison>/
-    record.typ                # Question, subject, methods, plan, evaluation, results, costs, conclusions
+    record.typ                # Objective, approaches, plan, exploration, findings, reflection
     suites/<test-design>/     # Go tests, one package per design
     suites/<alternative>/     # Comparison tests for the same subject
     faults/                   # Fault descriptions or patches
@@ -113,14 +134,18 @@ subjects/<subject>/
 
 Run `sh docs/build.sh` to build the document into `docs/build/research.pdf`. The Typst files are the canonical source; this README is just the overview and process.
 
-Each experiment records its report as structured Typst data alongside its test code, following `docs/templates/experiment.typ`. The assembled report renders experiment sections from those records rather than duplicating them in separate prose. There are no experiment records yet.
+Each experiment records its report as structured Typst data alongside its test code, following `docs/templates/experiment.typ`. The assembled report renders experiment sections from those records rather than duplicating them in separate prose.
 
-Records use eleven properties: `id`, `title`, `question`, `subject`, `methods`,
-`plan`, `evaluation`, `results`, `costs`, `conclusions`, and `related`. Apart from
+Records use nine properties: `id`, `title`, `objective`, `subject`, `approaches`,
+`plan`, `exploration`, `findings`, `reflection`, and `related`. Apart from
 the ID and title, each accepts Typst content (prose, lists, tables, or links);
 leave unknowns as `none`. Include the specification and assumptions in `subject`,
-predictions and controls in `plan`, run artifacts in `evaluation`, and limitations
-in `conclusions`.
+next steps and constraints in `plan`, and run artifacts in `exploration`.
+Describe the four dimensions in `approaches`. Include independence, shared
+assumptions, costs, and strength of evidence within the sections where they matter,
+not mandatory standalone fields. An objective can be exploratory; predictions
+and specific questions can develop through the work.
+Subject contracts live in code comments; research reports live in Typst.
 
 Register each new record in `docs/src/experiments.typ`. Keep comparison suites together so they share the same subject and faults, and link run artifacts from the record instead of copying them. Subjects and experiments will be added as they're chosen.
 

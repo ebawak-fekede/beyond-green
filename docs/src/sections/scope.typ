@@ -8,10 +8,11 @@ need to distinguish:
 - *Implementation:* the code whose behavior we observe.
 
 A test compares an observation from the implementation against an expectation
-from the specification. We want *independent sources of truth*: deriving the
-expected answer from the same code or reasoning can reproduce the same mistake.
-Complete independence is not always possible. The point is to identify shared
-assumptions and avoid letting the implementation define its own correctness.
+from the specification. *Independent sources of truth* can expose mistakes that
+checks derived from the same code or reasoning would repeat. Independence is
+not an absolute requirement: implementation-derived expectations can detect
+behavioral changes, but do not independently establish correctness. Record the
+sources, shared assumptions, and limits of the comparison.
 
 == Two limits worth separating
 
@@ -66,13 +67,34 @@ whether a particular execution can be reproduced.
 These distinctions matter because a test can only expose behavior inside its
 boundary and under conditions it actually exercises.
 
-== Combining methods
+== Dimensions of an approach <approach-dimensions>
 
-Methods are not competing packages we must choose between wholesale. We can check
-the same property on hand-picked, generated, or exhaustively enumerated inputs.
-A generated operation sequence can be checked against a reference model; a
-deterministic simulation can inject faults while checking invariants.
+We compare and combine approaches through four questions, not exclusive
+categories:
 
-The #link(<methods>)[method catalog] tracks the approaches we want to explore.
-Comparisons should identify what each added piece contributes, what it misses,
-and whether the extra work is worthwhile.
++ *How do we express the intended behavior?* Examples, properties, invariants,
+  models, or relationships between executions.
++ *How do we select cases or establish coverage?* Hand-picked or generated
+  inputs, coverage-guided search, operation sequences, schedule exploration,
+  exhaustive enumeration, or symbolic reasoning over a stated domain.
++ *What do we control, substitute, or leave real?* Time, randomness, scheduling,
+  dependencies, storage, network delivery, and failures. For models and proofs,
+  also state what environmental behavior is assumed or abstracted away.
++ *How do we establish whether the behavior satisfies the specification?*
+  Executed assertions, result comparisons, runtime detectors, static analysis,
+  model checking, or proof.
+
+The questions are separable, not perfectly independent. A specification language
+can constrain how we check a claim, and a harness limits the schedules we can
+explore. State what is being evaluated: the implementation, a model, or the
+tests themselves. Mutation testing evaluates the tests, for example.
+
+Across each dimension, consider:
+
+- *Independence and shared assumptions:* where information comes from and where
+  the same mistake could appear on both sides. Independent sources are useful
+  where the claim needs them, not mandatory for every useful check.
+- *Cost:* effort to construct, understand, review, execute, diagnose, and
+  maintain the approach, including independent expectations.
+- *Strength of evidence:* what the result establishes, over which domain and
+  assumptions, and what remains unchecked.
