@@ -18,15 +18,15 @@ func TestExamples(t *testing.T) {
 		want []intervals.Interval
 	}{
 		{"empty", nil, nil},
-		{"single", []intervals.Interval{{2, 4}}, []intervals.Interval{{2, 4}}},
-		{"unsorted overlap", []intervals.Interval{{5, 8}, {1, 6}}, []intervals.Interval{{1, 8}}},
-		{"nested", []intervals.Interval{{1, 9}, {2, 3}}, []intervals.Interval{{1, 9}}},
-		{"touching", []intervals.Interval{{0, 2}, {2, 5}}, []intervals.Interval{{0, 5}}},
-		{"integer adjacency is not overlap", []intervals.Interval{{0, 0}, {1, 1}}, []intervals.Interval{{0, 0}, {1, 1}}},
-		{"duplicates", []intervals.Interval{{-2, 3}, {-2, 3}}, []intervals.Interval{{-2, 3}}},
-		{"chain", []intervals.Interval{{4, 6}, {0, 2}, {2, 4}}, []intervals.Interval{{0, 6}}},
-		{"separate components", []intervals.Interval{{8, 9}, {-3, -1}, {0, 4}, {1, 2}}, []intervals.Interval{{-3, -1}, {0, 4}, {8, 9}}},
-		{"extreme endpoints", []intervals.Interval{{maxInt, maxInt}, {minInt, minInt}}, []intervals.Interval{{minInt, minInt}, {maxInt, maxInt}}},
+		{"single", []intervals.Interval{{Start: 2, End: 4}}, []intervals.Interval{{Start: 2, End: 4}}},
+		{"unsorted overlap", []intervals.Interval{{Start: 5, End: 8}, {Start: 1, End: 6}}, []intervals.Interval{{Start: 1, End: 8}}},
+		{"nested", []intervals.Interval{{Start: 1, End: 9}, {Start: 2, End: 3}}, []intervals.Interval{{Start: 1, End: 9}}},
+		{"touching", []intervals.Interval{{Start: 0, End: 2}, {Start: 2, End: 5}}, []intervals.Interval{{Start: 0, End: 5}}},
+		{"integer adjacency is not overlap", []intervals.Interval{{Start: 0, End: 0}, {Start: 1, End: 1}}, []intervals.Interval{{Start: 0, End: 0}, {Start: 1, End: 1}}},
+		{"duplicates", []intervals.Interval{{Start: -2, End: 3}, {Start: -2, End: 3}}, []intervals.Interval{{Start: -2, End: 3}}},
+		{"chain", []intervals.Interval{{Start: 4, End: 6}, {Start: 0, End: 2}, {Start: 2, End: 4}}, []intervals.Interval{{Start: 0, End: 6}}},
+		{"separate components", []intervals.Interval{{Start: 8, End: 9}, {Start: -3, End: -1}, {Start: 0, End: 4}, {Start: 1, End: 2}}, []intervals.Interval{{Start: -3, End: -1}, {Start: 0, End: 4}, {Start: 8, End: 9}}},
+		{"extreme endpoints", []intervals.Interval{{Start: maxInt, End: maxInt}, {Start: minInt, End: minInt}}, []intervals.Interval{{Start: minInt, End: minInt}, {Start: maxInt, End: maxInt}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -54,5 +54,5 @@ func TestReversedEndpointsPanic(t *testing.T) {
 			t.Fatal("expected a panic for reversed endpoints")
 		}
 	}()
-	intervals.Merge([]intervals.Interval{{0, 3}, {5, 2}})
+	intervals.Merge([]intervals.Interval{{Start: 0, End: 3}, {Start: 5, End: 2}})
 }
